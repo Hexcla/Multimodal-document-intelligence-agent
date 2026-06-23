@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>
+DocMind AI
+</title>
+
+<link
+rel="stylesheet"
+href="/static/css/style.css">
+
+</head>
+
+<body>
+
+<!-- FLOATING BLOBS -->
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<!-- NAVBAR -->
+
+<nav class="navbar">
+
+<div class="logo">
+DocMind AI
+</div>
+
+<div class="nav-links">
+
+<a href="#">
+Features
+</a>
+
+<a href="#">
+Technology
+</a>
+
+<a href="#">
+Analytics
+</a>
+
+<a href="#">
+GitHub
+</a>
+
+</div>
+
+<button class="launch-btn">
+Launch App
+</button>
+
+</nav>
+
+<!-- HERO -->
+
+<section class="hero reveal">
+
+<h1>
+Multimodal Document Intelligence Platform
+</h1>
+
+<p>
+Extract, Validate and Structure Receipt Data using OCR,
+LLMs and Hybrid AI Validation.
+</p>
+
+<div class="hero-buttons">
+
+<button class="primary-btn">
+Start Extracting
+</button>
+
+<button class="secondary-btn">
+Live Demo
+</button>
+
+</div>
+
+</section>
+
+<!-- FEATURES -->
+
+<section class="features">
+
+<div class="feature-card reveal">
+
+<h3>📷 OCR Engine</h3>
+
+<p>
+Extract text from scanned receipts.
+</p>
+
+</div>
+
+<div class="feature-card reveal">
+
+<h3>🧠 LLM Parsing</h3>
+
+<p>
+Convert raw OCR into structured JSON.
+</p>
+
+</div>
+
+<div class="feature-card reveal">
+
+<h3>🚀 Hybrid Validation</h3>
+
+<p>
+Compare OCR and AI extraction quality.
+</p>
+
+</div>
+
+<div class="feature-card reveal">
+
+<h3>📊 Confidence Score</h3>
+
+<p>
+Measure extraction reliability.
+</p>
+
+</div>
+
+</section>
+
+<!-- MAIN APP -->
+
+<div class="container">
+
+<!-- UPLOAD -->
+
+<div class="card reveal">
+
+<h2>
+Upload Receipt
+</h2>
+
+<div class="drop-zone">
+
+<input
+type="file"
+id="receiptFile"
+accept="image/*">
+
+</div>
+
+<br>
+
+<h3>
+Select Extraction Mode
+</h3>
+
+<br>
+
+<label>
+
+<input
+type="radio"
+name="modelType"
+value="baseline"
+checked>
+
+⚙ Baseline Parser
+
+</label>
+
+<br><br>
+
+<label>
+
+<input
+type="radio"
+name="modelType"
+value="llm">
+
+🧠 LLM Parser
+
+</label>
+
+<br><br>
+
+<label>
+
+<input
+type="radio"
+name="modelType"
+value="hybrid">
+
+🚀 Hybrid Validator
+
+</label>
+
+<br><br>
+
+<button id="cameraBtn">
+📷 Open Camera
+</button>
+
+<button id="extractBtn">
+🚀 Extract Receipt
+</button>
+
+<br><br>
+
+<!-- OCR PROGRESS -->
+
+<h3>
+OCR Progress
+</h3>
+
+<div class="progress-container">
+
+<div
+class="progress-bar"
+id="progressBar">
+</div>
+
+</div>
+
+</div>
+
+<!-- CONFIDENCE SCORE -->
+
+<div class="card reveal confidence-card">
+
+<h2>
+Confidence Score
+</h2>
+
+<div id="confidenceCircle">
+
+<div id="confidenceValue">
+
+0%
+
+</div>
+
+</div>
+
+</div>
+
+<!-- CAMERA -->
+
+<div class="card reveal">
+
+<h2>
+Camera Preview
+</h2>
+
+<video
+id="video"
+autoplay
+style="display:none;">
+</video>
+
+<br><br>
+
+<button
+id="captureBtn"
+style="display:none;">
+
+📸 Capture
+
+</button>
+
+</div>
+
+<!-- RECEIPT PREVIEW -->
+
+<div class="card reveal">
+
+<h2>
+Receipt Preview
+</h2>
+
+<img
+id="preview"
+style="display:none;">
+
+</div>
+
+<!-- ANALYTICS -->
+
+<div class="card reveal">
+
+<h2>
+Analytics Dashboard
+</h2>
+
+<div class="analytics-grid">
+
+<div class="metric-card">
+
+Receipts Processed
+
+<span id="totalReceipts">
+0
+</span>
+
+</div>
+
+<div class="metric-card">
+
+Average Confidence
+
+<span id="avgConfidence">
+0%
+</span>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- RESULTS -->
+
+<div class="card reveal">
+
+<h2>
+Extraction Result
+</h2>
+
+<div id="result"></div>
+
+</div>
+
+<!-- EXPORT -->
+
+<div class="card reveal">
+
+<h2>
+Export</h2>
+
+<div class="action-buttons">
+
+<button id="downloadExcelBtn">
+📗 Export Excel
+</button>
+
+<button id="downloadJsonBtn">
+📄 Download JSON
+</button>
+
+<button id="downloadCsvBtn">
+📊 Export CSV
+</button>
+
+</div>
+
+</div>
+
+<!-- JSON -->
+
+<div class="card reveal">
+
+<h2>
+JSON Output
+</h2>
+
+<pre id="jsonOutput"></pre>
+
+</div>
+
+<!-- HISTORY -->
+
+<div class="card reveal">
+
+<h2>
+Receipt History
+</h2>
+
+<div id="historyContainer"></div>
+
+</div>
+
+</div>
+
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>
