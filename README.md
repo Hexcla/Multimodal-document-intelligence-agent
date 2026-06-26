@@ -12,7 +12,7 @@
 ![AWS](https://img.shields.io/badge/Deployed%20on-AWS%20EC2%20%7C%20S3-FF9900?logo=amazonaws&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-[🌐 Live Demo](#) · [📂 GitHub Repo](https://github.com/hexcla) · [📧 Contact](chundruyogendra@gmail.com)
+[🌐 Live Demo](http://13.204.94.64:8000/#) · [📂 GitHub Repo](https://github.com/hexcla) · [📧 Contact](vtu20557.soc.cse@gmail.com)
 
 </div>
 
