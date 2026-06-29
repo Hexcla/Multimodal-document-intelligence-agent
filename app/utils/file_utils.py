@@ -4,7 +4,7 @@ import shutil
 
 from app.config.settings import settings
 from app.config.constants import (
-    ALLOWED_IMAGE_TYPES,
+    ALLOWED_DOCUMENT_TYPES,
     MAX_FILE_SIZE_MB
 )
 
@@ -54,7 +54,7 @@ def validate_extension(
 
     return (
         extension
-        in ALLOWED_IMAGE_TYPES
+        in ALLOWED_DOCUMENT_TYPES
     )
 
 

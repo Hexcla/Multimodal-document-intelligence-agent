@@ -1,55 +1,31 @@
-import numpy as np
+from app.services.ocr_correction_service import OCRCorrectionService
+
 import easyocr
 
-from app.utils.logger import logger
 
+class OCRService:
 
-reader = easyocr.Reader(
-    ["en"]
-)
+    reader = easyocr.Reader(
+        ["en"],
+        gpu=False
+    )
 
+    @staticmethod
+    def extract_text(image_path: str):
 
-def extract_text(image):
+        result = OCRService.reader.readtext(
 
-    try:
+            image_path,
 
-        logger.info(
-            "OCR Extraction Started"
+            detail=0,
+
+            paragraph=True
+
+        )
+        text = "\n".join(result)
+
+        text = OCRCorrectionService.correct(
+            text
         )
 
-        image_np = np.array(
-            image
-        )
-
-        results = reader.readtext(
-            image_np
-        )
-
-        extracted_text = []
-
-        for bbox, text, confidence in results:
-
-            extracted_text.append(
-                {
-                    "text": text,
-                    "confidence": float(
-                        confidence
-                    ),
-                    "bbox": bbox
-                }
-            )
-
-        logger.info(
-            f"OCR completed. "
-            f"Detected {len(extracted_text)} text blocks."
-        )
-
-        return extracted_text
-
-    except Exception as e:
-
-        logger.exception(
-            f"OCR Service Error: {e}"
-        )
-
-        return []
+        return text

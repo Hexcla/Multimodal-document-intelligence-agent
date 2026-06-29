@@ -4,10 +4,10 @@ SUPPORTED_MODES = [
     "hybrid"
 ]
 
-ALLOWED_IMAGE_TYPES = [
+ALLOWED_DOCUMENT_TYPES = [
     ".jpg",
     ".jpeg",
-    ".png"
+    ".png",
+    ".pdf"
 ]
-
 MAX_FILE_SIZE_MB = 10

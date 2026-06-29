@@ -1,691 +1,359 @@
 document.addEventListener("DOMContentLoaded", () => {
 
- 
-/* =========================
-   SCROLL REVEAL
-========================= */
+const fileInput = document.getElementById("receiptFile");
+const preview = document.getElementById("preview");
+const extractBtn = document.getElementById("extractBtn");
+const result = document.getElementById("result");
+const progressBar = document.getElementById("progressBar");
 
-const reveals = document.querySelectorAll(".reveal");
-
-const observer = new IntersectionObserver(
-    entries => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("active");
-            }
-        });
-    },
-    {
-        threshold: 0.1
-    }
-);
-
-reveals.forEach(item => {
-    observer.observe(item);
-});
- 
-
-});
-
-const fileInput =
-document.getElementById("receiptFile");
-
-const preview =
-document.getElementById("preview");
-
-const result =
-document.getElementById("result");
-
-const cameraBtn =
-document.getElementById("cameraBtn");
-
-const video =
-document.getElementById("video");
-
-const captureBtn =
-document.getElementById("captureBtn");
-
-const extractBtn =
-document.getElementById("extractBtn");
-
-const progressBar =
-document.getElementById("progressBar");
-
-const downloadJsonBtn =
-document.getElementById(
-    "downloadJsonBtn"
-);
-
-const downloadCsvBtn =
-document.getElementById(
-    "downloadCsvBtn"
-);
-
-const downloadExcelBtn =
-document.getElementById(
-    "downloadExcelBtn"
-);
-
-let capturedBlob = null;
-let lastReceipt = null;
-
-/* =========================
-FILE PREVIEW
-========================= */
+let lastResponse = null;
 
 if(fileInput){
 
- 
-fileInput.addEventListener(
-    "change",
-    function(){
+    fileInput.addEventListener("change", () => {
 
-        const file =
-        this.files[0];
+        const file = fileInput.files[0];
 
         if(!file) return;
 
-        preview.src =
-        URL.createObjectURL(file);
+        preview.src = URL.createObjectURL(file);
 
-        preview.style.display =
-        "block";
-    }
-);
- 
+        preview.style.display = "block";
+
+    });
 
 }
-
-/* =========================
-OPEN CAMERA
-========================= */
-
-if(cameraBtn){
-
- 
-cameraBtn.addEventListener(
-    "click",
-    async () => {
-
-        try{
-
-            const stream =
-            await navigator.mediaDevices.getUserMedia({
-                video:true
-            });
-
-            video.srcObject =
-            stream;
-
-            video.style.display =
-            "block";
-
-            captureBtn.style.display =
-            "inline-block";
-
-        }
-        catch(error){
-
-            console.error(error);
-
-            alert(
-                "Unable to access camera"
-            );
-
-        }
-
-    }
-);
- 
-
-}
-
-/* =========================
-CAPTURE IMAGE
-========================= */
-
-if(captureBtn){
-
- 
-captureBtn.addEventListener(
-    "click",
-    () => {
-
-        const canvas =
-        document.createElement("canvas");
-
-        canvas.width =
-        video.videoWidth;
-
-        canvas.height =
-        video.videoHeight;
-
-        const ctx =
-        canvas.getContext("2d");
-
-        ctx.drawImage(
-            video,
-            0,
-            0
-        );
-
-        preview.src =
-        canvas.toDataURL(
-            "image/png"
-        );
-
-        preview.style.display =
-        "block";
-
-        canvas.toBlob(
-            blob => {
-
-                capturedBlob =
-                blob;
-
-                alert(
-                    "Image Captured Successfully"
-                );
-
-            },
-            "image/png"
-        );
-
-    }
-);
- 
-
-}
-
-/* =========================
-PROGRESS BAR
-========================= */
 
 function updateProgress(value){
 
- 
-if(!progressBar) return;
+    if(progressBar){
 
-progressBar.style.width =
-value + "%";
- 
+        progressBar.style.width = value + "%";
+
+    }
 
 }
-
-/* =========================
-CONFIDENCE ANIMATION
-========================= */
 
 function animateConfidence(target){
 
-    const value =
-    document.getElementById(
-        "confidenceValue"
-    );
+    const value = document.getElementById("confidenceValue");
 
-    const circle =
-    document.getElementById(
-        "confidenceCircle"
-    );
+    const circle = document.getElementById("confidenceCircle");
+
+    if(!value || !circle) return;
 
     let current = 0;
 
-    const interval =
-    setInterval(() => {
+    const timer = setInterval(()=>{
 
         current++;
 
-        value.textContent =
-        current + "%";
+        value.textContent = current + "%";
 
         circle.style.background =
         `conic-gradient(
-            #7C3AED 0%,
-            #A855F7 ${current}%,
-            #E5E7EB ${current}%,
-            #E5E7EB 100%
+            #7C3AED ${current}%,
+            #E5E7EB ${current}%
         )`;
 
-        if(current >= target){
+        if(current>=target){
 
-            clearInterval(
-                interval
-            );
+            clearInterval(timer);
 
         }
 
-    },20);
+    },15);
 
 }
 
-/* =========================
-EXTRACT RECEIPT
-========================= */
+extractBtn.addEventListener("click", async ()=>{
 
-if(extractBtn){
+    try{
 
- 
-extractBtn.addEventListener(
-    "click",
-    async () => {
+        const file = fileInput.files[0];
 
-        try{
+        if(!file){
 
-            let file =
-            fileInput.files[0];
+            alert("Select a file");
 
-            if(
-                !file &&
-                capturedBlob
-            ){
-
-                file =
-                new File(
-                    [capturedBlob],
-                    "camera_receipt.png",
-                    {
-                        type:"image/png"
-                    }
-                );
-
-            }
-
-            if(!file){
-
-                alert(
-                    "Please upload a receipt."
-                );
-
-                return;
-            }
-
-            const selectedMode =
-            document.querySelector(
-                'input[name="modelType"]:checked'
-            );
-
-            if(!selectedMode){
-
-                alert(
-                    "Please select extraction mode."
-                );
-
-                return;
-            }
-
-            const formData =
-            new FormData();
-
-            formData.append(
-                "file",
-                file
-            );
-
-            formData.append(
-                "mode",
-                selectedMode.value
-            );
-
-            result.innerHTML =
-            `
-            <h3>
-            Processing Receipt...
-            </h3>
-            `;
-
-            updateProgress(20);
-
-            const response =
-            await fetch(
-                "/upload",
-                {
-                    method:"POST",
-                    body:formData
-                }
-            );
-
-            updateProgress(70);
-
-            const data =
-            await response.json();
-
-            updateProgress(100);
-
-            const receipt =
-            data.llm_output;
-
-            lastReceipt =
-            receipt;
-
-            console.log(receipt);
-
-            const jsonViewer =
-            document.getElementById(
-                "jsonOutput"
-            );
-
-            if(jsonViewer){
-
-                jsonViewer.textContent =
-                JSON.stringify(
-                    receipt,
-                    null,
-                    4
-                );
-
-            }
-
-
-            /* =========================
-               BASELINE
-            ========================= */
-
-            if(
-                receipt.mode ===
-                "baseline"
-            ){
-
-                result.innerHTML =
-                `
-                <h2>
-                ⚙ Baseline Result
-                </h2>
-
-                <p>
-                Items Found:
-                ${receipt.items.length}
-                </p>
-                `;
-
-            }
-
-
-            /* =========================
-               LLM
-            ========================= */
-
-            else if(
-                receipt.mode ===
-                "llm"
-            ){
-
-                result.innerHTML =
-                `
-                <h2>
-                🧠 LLM Result
-                </h2>
-
-                <p>
-                Items:
-                ${receipt.items.length}
-                </p>
-
-                <p>
-                Grand Total:
-                ${receipt.grand_total}
-                </p>
-                `;
-
-            }
-
-
-            /* =========================
-               HYBRID
-            ========================= */
-
-            else if(
-                receipt.mode ===
-                "hybrid"
-            ){
-
-                result.innerHTML =
-                `
-                <h2>
-                🚀 Hybrid Analysis
-                </h2>
-
-                <p>
-                Confidence:
-                ${receipt.confidence}%
-                </p>
-
-                <p>
-                Baseline Items:
-                ${receipt.baseline.length}
-                </p>
-
-                <p>
-                LLM Items:
-                ${receipt.llm.items.length}
-                </p>
-
-                <p>
-                Grand Total:
-                ${receipt.llm.grand_total}
-                </p>
-                `;
-
-                animateConfidence(
-                    receipt.confidence
-                );
-
-            }
+            return;
 
         }
-        catch(error){
 
-            console.error(error);
+        const mode =
+        document.querySelector(
+        'input[name="modelType"]:checked'
+        ).value;
 
-            result.innerHTML =
-            `
-            <h3>
-            Error Processing Receipt
-            </h3>
-            `;
+        const formData = new FormData();
 
-        }
+        formData.append("file",file);
+
+        formData.append("mode",mode);
+
+        updateProgress(20);
+
+        const response = await fetch("/upload",{
+
+            method:"POST",
+
+            body:formData
+
+        });
+
+        updateProgress(70);
+
+        const data = await response.json();
+
+        updateProgress(100);
+
+        lastResponse = data;
+
+        displayResult(data);
 
     }
-);
 
-/* =========================
-JSON Export
-========================= */
- 
+    catch(err){
+
+        console.error(err);
+
+        result.innerHTML="<h2>Error Processing Document</h2>";
+
+    }
+
+
+    function displayResult(data){
+
+    const classification = data.classification;
+    const parsed = data.parsed_data;
+    const validation = data.validation;
+
+    animateConfidence(
+        Math.round(classification.confidence)
+    );
+
+    const jsonOutput =
+    document.getElementById("jsonOutput");
+
+    if(jsonOutput){
+
+        jsonOutput.textContent =
+        JSON.stringify(data,null,4);
+
+    }
+
+    let parsedHTML = "";
+
+    Object.entries(parsed).forEach(([key,value])=>{
+
+        parsedHTML += `
+        <tr>
+            <td><b>${key}</b></td>
+            <td>${value ?? "-"}</td>
+        </tr>
+        `;
+
+    });
+
+    let validationHTML = "";
+
+    if(validation.length===0){
+
+        validationHTML =
+        "<p style='color:green;'>✅ Validation Passed</p>";
+
+    }
+
+    else{
+
+        validationHTML =
+        "<ul>";
+
+        validation.forEach(item=>{
+
+            validationHTML +=
+            `<li>${item.field} : ${item.message}</li>`;
+
+        });
+
+        validationHTML +=
+        "</ul>";
+
+    }
+
+    result.innerHTML = `
+
+    <h2>${classification.document_type}</h2>
+
+    <p>
+    Confidence :
+    <b>${classification.confidence}%</b>
+    </p>
+
+    <h3>Parsed Fields</h3>
+
+    <table
+        style="
+        width:100%;
+        border-collapse:collapse;
+        ">
+
+        ${parsedHTML}
+
+    </table>
+
+    <br>
+
+    <h3>Validation</h3>
+
+    ${validationHTML}
+
+    `;
 }
 
-downloadJsonBtn.addEventListener(
-    "click",
-    () => {
-
-        if(!lastReceipt){
-
-            alert(
-                "No receipt available"
-            );
-
-            return;
-        }
-
-        const blob =
-        new Blob(
-            [
-                JSON.stringify(
-                    lastReceipt,
-                    null,
-                    4
-                )
-            ],
-            {
-                type:"application/json"
-            }
-        );
-
-        const url =
-        URL.createObjectURL(
-            blob
-        );
-
-        const a =
-        document.createElement(
-            "a"
-        );
-
-        a.href = url;
-
-        a.download =
-        "receipt.json";
-
-        a.click();
-
-    }
-);
-
 /* =========================
-CSV Export
+DOWNLOAD JSON
 ========================= */
 
-downloadCsvBtn.addEventListener(
-    "click",
-    () => {
+const downloadJsonBtn =
+document.getElementById("downloadJsonBtn");
 
-        if(!lastReceipt){
+if(downloadJsonBtn){
 
-            alert(
-                "No receipt available"
-            );
+downloadJsonBtn.addEventListener("click",()=>{
 
-            return;
-        }
+    if(!lastResponse){
 
-        let items = [];
+        alert("No document processed.");
 
-        if(
-            lastReceipt.mode ===
-            "baseline"
-        ){
-
-            items =
-            lastReceipt.items;
-        }
-
-        else if(
-            lastReceipt.mode ===
-            "llm"
-        ){
-
-            items =
-            lastReceipt.items;
-        }
-
-        else{
-
-            items =
-            lastReceipt.llm.items;
-        }
-
-        let csv =
-        "Name,Price\n";
-
-        items.forEach(
-            item => {
-
-                csv +=
-                `"${item.name}",${item.price}\n`;
-
-            }
-        );
-
-        const blob =
-        new Blob(
-            [csv],
-            {
-                type:"text/csv"
-            }
-        );
-
-        const url =
-        URL.createObjectURL(
-            blob
-        );
-
-        const a =
-        document.createElement(
-            "a"
-        );
-
-        a.href =
-        url;
-
-        a.download =
-        "receipt.csv";
-
-        a.click();
+        return;
 
     }
-);
+
+    const blob = new Blob(
+        [
+            JSON.stringify(lastResponse,null,4)
+        ],
+        {
+            type:"application/json"
+        }
+    );
+
+    const url =
+    URL.createObjectURL(blob);
+
+    const a =
+    document.createElement("a");
+
+    a.href = url;
+
+    a.download =
+    "document.json";
+
+    a.click();
+
+});
+
+}
+
 
 /* =========================
-Excel Export
+DOWNLOAD CSV
 ========================= */
 
-downloadExcelBtn.addEventListener(
-    "click",
-    () => {
+const downloadCsvBtn =
+document.getElementById("downloadCsvBtn");
 
-        if(!lastReceipt){
+if(downloadCsvBtn){
 
-            alert(
-                "No receipt available"
-            );
+downloadCsvBtn.addEventListener("click",()=>{
 
-            return;
-        }
+    if(!lastResponse){
 
-        let items = [];
+        alert("No document processed.");
 
-        if(
-            lastReceipt.mode ===
-            "baseline"
-        ){
-
-            items =
-            lastReceipt.items;
-        }
-
-        else if(
-            lastReceipt.mode ===
-            "llm"
-        ){
-
-            items =
-            lastReceipt.items;
-        }
-
-        else{
-
-            items =
-            lastReceipt.llm.items;
-        }
-
-        const worksheet =
-        XLSX.utils.json_to_sheet(
-            items
-        );
-
-        const workbook =
-        XLSX.utils.book_new();
-
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Receipt"
-        );
-
-        XLSX.writeFile(
-            workbook,
-            "receipt.xlsx"
-        );
+        return;
 
     }
-);
+
+    let csv = "Field,Value\n";
+
+    Object.entries(
+        lastResponse.parsed_data
+    ).forEach(([key,value])=>{
+
+        csv += `"${key}","${value}"\n`;
+
+    });
+
+    const blob = new Blob(
+        [csv],
+        {
+            type:"text/csv"
+        }
+    );
+
+    const url =
+    URL.createObjectURL(blob);
+
+    const a =
+    document.createElement("a");
+
+    a.href = url;
+
+    a.download =
+    "document.csv";
+
+    a.click();
+
+});
+
+}
+
+
+/* =========================
+DOWNLOAD EXCEL
+========================= */
+
+const downloadExcelBtn =
+document.getElementById("downloadExcelBtn");
+
+if(downloadExcelBtn){
+
+downloadExcelBtn.addEventListener("click",()=>{
+
+    if(!lastResponse){
+
+        alert("No document processed.");
+
+        return;
+
+    }
+
+    const worksheet =
+    XLSX.utils.json_to_sheet(
+        [lastResponse.parsed_data]
+    );
+
+    const workbook =
+    XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        "Document"
+    );
+
+    XLSX.writeFile(
+        workbook,
+        "document.xlsx"
+    );
+
+});
+
+}
+
+});
+
+});
+

@@ -11,104 +11,72 @@ client = Groq(
 )
 
 
-def extract_receipt_with_llm(
-    ocr_text: str
-):
+class LLMService:
 
-    logger.info(
-        "LLM Parsing Started"
-    )
+    @staticmethod
+    def generate(prompt: str):
 
-    prompt = f"""
-You are an expert receipt extraction system.
+        try:
 
-Extract:
+            logger.info(
+                "LLM Request Started"
+            )
 
-- menu items
-- subtotal
-- tax
-- grand total
+            response = client.chat.completions.create(
 
-Return ONLY valid JSON.
-
-Example:
-
-{{
-  "items": [
-    {{
-      "name": "Nasi Campur Bali",
-      "price": 75000
-    }}
-  ],
-  "subtotal": 401000,
-  "tax": 52932,
-  "grand_total": 534132
-}}
-
-OCR TEXT:
-
-{ocr_text}
-"""
-
-    try:
-
-        response = (
-            client.chat.completions.create(
                 model=settings.GROQ_MODEL,
+
                 messages=[
                     {
                         "role": "user",
                         "content": prompt
                     }
                 ],
+
                 temperature=0
+
             )
-        )
 
-        content = (
-            response
-            .choices[0]
-            .message
-            .content
-        )
+            content = (
+                response
+                .choices[0]
+                .message
+                .content
+            )
 
-        content = (
-            content
-            .replace("```json", "")
-            .replace("```", "")
-            .strip()
-        )
+            # ----------------------------
+            # DEBUG
+            # ----------------------------
 
-        logger.info(
-            "LLM Parsing Completed"
-        )
+            print("\n")
+            print("=" * 60)
+            print("RAW GROQ RESPONSE")
+            print("=" * 60)
+            print(content)
+            print("=" * 60)
+            print("\n")
 
-        return json.loads(
-            content
-        )
+            # ----------------------------
+            # CLEAN RESPONSE
+            # ----------------------------
 
-    except json.JSONDecodeError as e:
+            content = (
+                content
+                .replace("```json", "")
+                .replace("```", "")
+                .strip()
+            )
 
-        logger.error(
-            f"JSON Parsing Error: {e}"
-        )
+            logger.info(
+                "LLM Request Completed"
+            )
 
-        return {
-            "items": [],
-            "subtotal": 0,
-            "tax": 0,
-            "grand_total": 0
-        }
+            return content
 
-    except Exception as e:
+        except Exception as e:
 
-        logger.exception(
-            f"LLM Service Error: {e}"
-        )
+            logger.exception(
+                f"LLM Error: {e}"
+            )
 
-        return {
-            "items": [],
-            "subtotal": 0,
-            "tax": 0,
-            "grand_total": 0
-        }
+            return "{}"
