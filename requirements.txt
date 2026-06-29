@@ -19,3 +19,4 @@ boto3==1.43.34
 
 pydantic-settings==2.14.2
 python-dotenv==1.1.1
+pymupdf==1.22.5
